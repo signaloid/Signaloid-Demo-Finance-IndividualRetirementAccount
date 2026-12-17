@@ -1,5 +1,5 @@
 /*
- *	Copyright (c) 2025-2026, Signaloid.
+ *	Copyright (c) 2023-2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
  *	of this software and associated documentation files (the "Software"), to deal
@@ -38,13 +38,11 @@ int
 main(int argc, char *  argv[])
 {
 	CommandLineArguments    arguments;
-	double *                inputVariables[kInputDistributionIndexMax]      = { 0 };
-	double                  outputVariables[kOutputDistributionIndexMax]    = { 0 };
+	double                  outputVariables[kOutputDistributionIndexMax] = { 0 };
 	double *                monteCarloOutputSamples = NULL;
 	clock_t                 start                   = 0;
 	clock_t                 end                     = 0;
 	double                  cpuTimeUsedInSeconds    = 0.0;
-	size_t                  numberOfYearsToRetirement;
 	const char *            applicationDescription = "Personal Finance: Tax-Free Retirement Account (Roth IRA) or Keogh Plan";
 	const char *            outputVariableNames[kOutputDistributionIndexMax] = {
 		[kOutputDistributionIndexFutureValueTaxed]              = "futureValueTaxed",
@@ -75,8 +73,6 @@ main(int argc, char *  argv[])
 		return kCommonConstantReturnTypeError;
 	}
 
-	numberOfYearsToRetirement = (size_t) arguments.numberOfYearsToRetirement;
-
 	/*
 	 *	Allocate one per-year input array per input variable. Guard against a
 	 *	zero-year configuration, for which `checkedMalloc()` would otherwise
@@ -84,20 +80,21 @@ main(int argc, char *  argv[])
 	 */
 	for (size_t ii = 0; ii < kInputDistributionIndexMax; ii++)
 	{
-		inputVariables[ii] = (double *) checkedMalloc(
-			(numberOfYearsToRetirement > 0 ? numberOfYearsToRetirement : 1) * sizeof(double),
+		arguments.kernelParameters.inputVariables[ii] = (double *) checkedMalloc(
+			(arguments.kernelParameters.numberOfYearsToRetirement > 0 ? arguments.kernelParameters.numberOfYearsToRetirement : 1) * sizeof(double),
 			__FILE__,
 			__LINE__
 		);
 	}
 
 	/*
-	 *	Read input distributions from CSV if input from file is enabled. The
-	 *	kernels then reuse these inputs instead of drawing their own.
+	 *	Read input distributions from CSV if input from file is enabled,
+	 *	before timing starts. The kernels then reuse these inputs instead of
+	 *	drawing their own.
 	 */
 	if (arguments.common.isInputFromFileEnabled)
 	{
-		if (prepareCSVInputVariables(&arguments, inputVariables) != kCommonConstantReturnTypeSuccess)
+		if (prepareCSVInputVariables(&arguments, arguments.kernelParameters.inputVariables) != kCommonConstantReturnTypeSuccess)
 		{
 			return kCommonConstantReturnTypeError;
 		}
@@ -120,15 +117,11 @@ main(int argc, char *  argv[])
 		start = clock();
 	}
 
-	/*
-	 *	`outputSelect` is only ever `kOutputDistributionIndexMax` (meaning
-	 *	"all outputs") outside Monte Carlo mode, since `getCommandLineArguments()`
-	 *	rejects that combination; so this indexes `outputVariableTypes` safely
-	 *	whenever we are in Monte Carlo mode.
-	 */
-	bool isSelectedOutputScalar =
-		(arguments.common.outputSelect != kOutputDistributionIndexMax)
-		&& (outputVariableTypes[arguments.common.outputSelect] == kOutputVariableTypeScalar);
+	const bool isScalarOutputSelected = isSelectedOutputScalar(
+		&arguments.common,
+		outputVariableTypes,
+		kOutputDistributionIndexMax
+	);
 
 	/*
 	 *	Dispatch to the mode-specific kernel. The Monte Carlo loop lives
@@ -137,9 +130,15 @@ main(int argc, char *  argv[])
 	 */
 	if (arguments.common.isMonteCarloMode)
 	{
-		calculateOutputMonteCarlo(&arguments, inputVariables, outputVariables, monteCarloOutputSamples);
+		calculateOutputMonteCarlo(
+			&arguments.kernelParameters,
+			arguments.common.outputSelect,
+			arguments.common.numberOfMonteCarloIterations,
+			outputVariables,
+			monteCarloOutputSamples
+		);
 
-		if (!isSelectedOutputScalar)
+		if (!isScalarOutputSelected)
 		{
 			MeanAndVariance meanAndVariance = calculateMeanAndVarianceOfDoubleSamples(
 				monteCarloOutputSamples,
@@ -151,7 +150,7 @@ main(int argc, char *  argv[])
 	}
 	else
 	{
-		calculateOutputUxHw(&arguments, inputVariables, outputVariables);
+		calculateOutputUxHw(&arguments.kernelParameters, arguments.common.outputSelect, outputVariables);
 	}
 
 	/*
@@ -165,7 +164,7 @@ main(int argc, char *  argv[])
 
 	CommonCommandLineArguments printArguments = arguments.common;
 
-	if (arguments.common.isMonteCarloMode && isSelectedOutputScalar)
+	if (arguments.common.isMonteCarloMode && isScalarOutputSelected)
 	{
 		printArguments.isMonteCarloMode             = false;
 		printArguments.numberOfMonteCarloIterations = 1;
@@ -182,7 +181,8 @@ main(int argc, char *  argv[])
 			outputVariables,
 			outputVariableDescriptions,
 			kOutputDistributionIndexMax,
-			applicationDescription
+			applicationDescription,
+			outputVariableTypes
 		);
 	}
 	/*
@@ -196,7 +196,8 @@ main(int argc, char *  argv[])
 			outputVariables,
 			outputVariableNames,
 			outputVariableDescriptions,
-			monteCarloOutputSamples
+			monteCarloOutputSamples,
+			outputVariableTypes
 		);
 	}
 
@@ -213,7 +214,7 @@ main(int argc, char *  argv[])
 	 */
 	if (arguments.common.isMonteCarloMode)
 	{
-		size_t samplesToSave = isSelectedOutputScalar
+		size_t samplesToSave = isScalarOutputSelected
 		    ? 1
 		    : arguments.common.numberOfMonteCarloIterations;
 
@@ -248,7 +249,7 @@ main(int argc, char *  argv[])
 
 	for (size_t ii = 0; ii < kInputDistributionIndexMax; ii++)
 	{
-		free(inputVariables[ii]);
+		free(arguments.kernelParameters.inputVariables[ii]);
 	}
 
 #ifdef NO_OS_AVAILABLE

@@ -2,7 +2,7 @@
 [<img src="https://assets.signaloid.io/add-to-signaloid-cloud-logo-light-latest.png#gh-light-mode-only" alt="[Add to signaloid.io]" height="30">](https://signaloid.io/repositories?connect=https://github.com/signaloid/Signaloid-Demo-Finance-IndividualRetirementAccount#gh-light-mode-only)
 
 # Personal Finance: Tax-Free Retirement Account (Roth IRA) or Keogh Plan
-The Tax-Free Retirement Account, commonly referred to as a Roth Individual Retirement Account (IRA), and the Keogh Plan are both tax-advantaged retirement savings accounts available in the United States. Contributions are made from income that has already been taxed, and the balance then compounds free of any further tax on the interest it earns. This example shows how uncertainty in the parameters of this model (e.g., annual contribution, tax rate, etc.) affect the future value of the account. The application calculates the total return of your tax-free investment and compares it with the return of an ordinary taxable investment scheme, in which the interest earned is taxed every year.
+The Tax-Free Retirement Account, commonly referred to as a Roth Individual Retirement Account (IRA), and the Keogh Plan are both tax-advantaged retirement savings accounts available in the United States. Contributions are made from income that has already been taxed, and the balance then compounds free of any further tax on the interest it earns. This example shows how distributions over the parameters of this model (e.g., annual contribution, tax rate, etc.) affect the future value of the account. The application calculates the total return of your tax-free investment and compares it with the return of an ordinary taxable investment scheme, in which the interest earned is taxed every year.
 
 ## Getting started
 The correct way to clone this repository to get the submodules is:
@@ -135,7 +135,6 @@ Usage: Valid command-line arguments are:
         [-S, --select-output <output : int>] (Compute 0-indexed output. By default, all outputs are computed.)
         [-M, --multiple-executions <Number of executions : int> (Default: 1)] (Repeated execute kernel for benchmarking.)
         [-T, --time] (Timing mode: Times and prints the timing of the kernel execution.)
-        [-b, --benchmarking] (Benchmarking mode: Generate outputs in format for benchmarking.)
         [-j, --json] (Print output in JSON format.)
         [-h, --help] (Display this help message.)
         [-n, --number-of-years <The number of years to retirement : int in [0, inf)> (Default: 20)]

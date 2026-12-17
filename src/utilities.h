@@ -1,5 +1,5 @@
 /*
- *	Copyright (c) 2025-2026, Signaloid.
+ *	Copyright (c) 2023-2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
  *	of this software and associated documentation files (the "Software"), to deal
@@ -26,16 +26,7 @@
 #include <stdbool.h>
 #include <inttypes.h>
 #include "common.h"
-
-
-#define kDefaultInputDistributionConstantAnnualInterestRateMin  (0.5)
-#define kDefaultInputDistributionConstantAnnualInterestRateMax  (1.0)
-#define kDefaultInputDistributionConstantAnnualContributionMin  (5000.0)
-#define kDefaultInputDistributionConstantAnnualContributionMax  (10000.0)
-#define kDefaultInputDistributionConstantTaxRateInterestMin     (20.0)
-#define kDefaultInputDistributionConstantTaxRateInterestMax     (40.0)
-#define kDefaultInputDistributionConstantWithdrawalRateMin      (20.0)
-#define kDefaultInputDistributionConstantWithdrawalRateMax      (40.0)
+#include "kernel.h"
 
 typedef enum
 {
@@ -49,29 +40,10 @@ typedef enum
 } DemoFinanceIraNoOS;
 #endif
 
-typedef enum
-{
-	kInputDistributionIndexTotalAnnualContributionToAccount = 0,
-	kInputDistributionIndexCompoundedAnnualInterestRate     = 1,
-	kInputDistributionIndexWithdrawalRate                   = 2,
-	kInputDistributionIndexAssumedTaxRateOnInterest         = 3,
-	kInputDistributionIndexMax                              = 4
-} InputDistributionIndex;
-
-typedef enum
-{
-	kOutputDistributionIndexFutureValueTaxed            = 0,
-	kOutputDistributionIndexFutureValueTaxedWithdrawal  = 1,
-	kOutputDistributionIndexMax                         = 2
-} OutputDistributionIndex;
-
 typedef struct
 {
 	CommonCommandLineArguments  common;
-
-	int                         numberOfYearsToRetirement;
-	char                        inputVariablesUxStrings[kInputDistributionIndexMax][kCommonConstantMaxCharsPerLine];
-	bool                        isInputVariableSet[kInputDistributionIndexMax];
+	KernelParameters            kernelParameters;
 } CommandLineArguments;
 
 /**
@@ -124,21 +96,10 @@ setNoOSCommandLineArguments(CommandLineArguments * arguments);
 #endif
 
 /**
- *	@brief	Set distributions for input variables via UxHw calls.
- *
- *	@param	arguments			: Pointer to command-line arguments struct.
- *	@param	inputVariables			: The input variables to be set.
- */
-void
-setInputVariables(
-	CommandLineArguments *  arguments,
-	double *                inputVariables[kInputDistributionIndexMax]);
-
-/**
  *	@brief	Read the input variables from a CSV file.
  *
  *	@param	arguments		: Pointer to command-line arguments struct.
- *	@param	CSVInputVariables	: The input variables to be set.
+ *	@param	CSVInputVariables	: The input variables to be set, each an array of `arguments->kernelParameters.numberOfYearsToRetirement` per-year values.
  *	@return				: `kCommonConstantReturnTypeSuccess` if successful, else `kCommonConstantReturnTypeError`.
  */
 CommonConstantReturnType
