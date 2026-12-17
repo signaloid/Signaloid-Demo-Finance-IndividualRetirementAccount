@@ -1,11 +1,12 @@
 MinimumCore:
-    Microarchitecture: Athens
+    Microarchitecture: Rome
+    DependencyTracking: None
     MemorySize: 16000000
     Precision: 64
 
 TraceVariables:
     - File: "main.c"
-      LineNumber: 42
+      LineNumber: 41
       Expression: "outputVariables[0:1]"
 
 BenchmarkingVariables:

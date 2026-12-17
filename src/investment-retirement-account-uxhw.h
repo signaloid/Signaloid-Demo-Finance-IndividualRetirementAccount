@@ -1,5 +1,5 @@
 /*
- *	Copyright (c) 2025-2026, Signaloid.
+ *	Copyright (c) 2023-2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
  *	of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include "kernel.h"
 
 /**
  *	@brief	Calculate the future value of a retirement account funded with
@@ -32,18 +33,14 @@
  *		so a single evaluation of the compounding recurrence yields the
  *		distribution of the future value.
  *
- *	@param	numberOfYearsToRetirement		: Number of years of compounding to apply.
- *	@param	totalAnnualContributionToAccount	: Per-year total contribution to the account.
- *	@param	compoundedAnnualInterestRate		: Per-year compounded annual interest rate, expressed as a percentage.
- *	@param	assumedTaxRateOnInterest		: Per-year assumed tax rate on the interest, expressed as a percentage.
- *	@return	double					: Returns the distribution of the future value of the account.
+ *	@param	parameters	: The kernel inputs. Applies `numberOfYearsToRetirement` years
+ *			  of compounding to the per-year total contribution to the
+ *			  account, compounded annual interest rate and assumed tax rate
+ *			  on the interest (both percentages) in `inputVariables`.
+ *	@return	double		: Returns the distribution of the future value of the account.
  */
 double
-futureValueTaxedUxHw(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  assumedTaxRateOnInterest);
+futureValueTaxedUxHw(const KernelParameters * parameters);
 
 /**
  *	@brief	Calculate the future value of a tax-free retirement account,
@@ -54,15 +51,23 @@ futureValueTaxedUxHw(
  *		over distributional inputs yields the distribution of the future
  *		value.
  *
- *	@param	numberOfYearsToRetirement		: Number of years of compounding to apply.
- *	@param	totalAnnualContributionToAccount	: Per-year total contribution to the account.
- *	@param	compoundedAnnualInterestRate		: Per-year compounded annual interest rate, expressed as a percentage.
- *	@param	withdrawalRate				: Per-year withdrawal rate, expressed as a percentage.
- *	@return	double					: Returns the distribution of the future value of the account.
+ *	@param	parameters	: The kernel inputs. Applies `numberOfYearsToRetirement` years
+ *			  of compounding to the per-year total contribution to the
+ *			  account, compounded annual interest rate and withdrawal rate
+ *			  (both percentages) in `inputVariables`.
+ *	@return	double		: Returns the distribution of the future value of the account.
  */
 double
-futureValueTaxFreeWithWithdrawalTaxUxHw(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  withdrawalRate);
+futureValueTaxFreeWithWithdrawalTaxUxHw(const KernelParameters * parameters);
+
+/**
+ *	@brief	Calculate both future values in one pass, sharing the per-year
+ *		`compoundedAnnualInterestRate[ii] / 100` between the two
+ *		recurrences. Gives the same values as calling
+ *		`futureValueTaxedUxHw()` and `futureValueTaxFreeWithWithdrawalTaxUxHw()`.
+ */
+void
+futureValuesBothUxHw(
+	const KernelParameters *    parameters,
+	double *                    futureValueTaxed,
+	double *                    futureValueTaxFree);

@@ -1,5 +1,5 @@
 /*
- *	Copyright (c) 2025-2026, Signaloid.
+ *	Copyright (c) 2023-2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
  *	of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include "kernel.h"
 
 /**
  *	@brief	Calculate one Monte Carlo sample of the future value of a retirement
@@ -34,18 +35,15 @@
  *		implementation uses no UxHw distributional API and therefore also
  *		builds against the native (non-Signaloid) Monte Carlo toolchain.
  *
- *	@param	numberOfYearsToRetirement		: Number of years of compounding to apply.
- *	@param	totalAnnualContributionToAccount	: Per-year sample of the total contribution to the account.
- *	@param	compoundedAnnualInterestRate		: Per-year sample of the compounded annual interest rate, expressed as a percentage.
- *	@param	assumedTaxRateOnInterest		: Per-year sample of the assumed tax rate on the interest, expressed as a percentage.
- *	@return	double					: Returns one sample of the future value of the account.
+ *	@param	parameters	: The kernel inputs. Applies `numberOfYearsToRetirement` years
+ *			  of compounding to the per-year samples of the total
+ *			  contribution to the account, the compounded annual interest
+ *			  rate and the assumed tax rate on the interest (both
+ *			  percentages) in `inputVariables`.
+ *	@return	double		: Returns one sample of the future value of the account.
  */
 double
-futureValueTaxedMonteCarlo(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  assumedTaxRateOnInterest);
+futureValueTaxedMonteCarlo(const KernelParameters * parameters);
 
 /**
  *	@brief	Calculate one Monte Carlo sample of the future value of a tax-free
@@ -55,15 +53,12 @@ futureValueTaxedMonteCarlo(
  *		single samples of the input distributions and the result is one
  *		sample of the future-value distribution.
  *
- *	@param	numberOfYearsToRetirement		: Number of years of compounding to apply.
- *	@param	totalAnnualContributionToAccount	: Per-year sample of the total contribution to the account.
- *	@param	compoundedAnnualInterestRate		: Per-year sample of the compounded annual interest rate, expressed as a percentage.
- *	@param	withdrawalRate				: Per-year sample of the withdrawal rate, expressed as a percentage.
- *	@return	double					: Returns one sample of the future value of the account.
+ *	@param	parameters	: The kernel inputs. Applies `numberOfYearsToRetirement` years
+ *			  of compounding to the per-year samples of the total
+ *			  contribution to the account, the compounded annual interest
+ *			  rate and the withdrawal rate (both percentages) in
+ *			  `inputVariables`.
+ *	@return	double		: Returns one sample of the future value of the account.
  */
 double
-futureValueTaxFreeWithWithdrawalTaxMonteCarlo(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  withdrawalRate);
+futureValueTaxFreeWithWithdrawalTaxMonteCarlo(const KernelParameters * parameters);

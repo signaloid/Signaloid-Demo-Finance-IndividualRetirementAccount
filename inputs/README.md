@@ -1,4 +1,4 @@
-# Input files:
+# Input Files
 
 ## `Finance-IRA-inputs.csv`
 

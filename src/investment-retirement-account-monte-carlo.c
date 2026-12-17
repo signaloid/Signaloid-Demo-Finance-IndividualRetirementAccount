@@ -1,5 +1,5 @@
 /*
- *	Copyright (c) 2025-2026, Signaloid.
+ *	Copyright (c) 2023-2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
  *	of this software and associated documentation files (the "Software"), to deal
@@ -24,16 +24,15 @@
 #include "investment-retirement-account-monte-carlo.h"
 
 double
-futureValueTaxedMonteCarlo(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  assumedTaxRateOnInterest)
+futureValueTaxedMonteCarlo(const KernelParameters * parameters)
 {
-	double  futureValue = 0.0;
-	double  currentYearValueIncreaseRate;
+	const double *  totalAnnualContributionToAccount    = parameters->inputVariables[kInputDistributionIndexTotalAnnualContributionToAccount];
+	const double *  compoundedAnnualInterestRate        = parameters->inputVariables[kInputDistributionIndexCompoundedAnnualInterestRate];
+	const double *  assumedTaxRateOnInterest            = parameters->inputVariables[kInputDistributionIndexAssumedTaxRateOnInterest];
+	double          futureValue                         = 0.0;
+	double          currentYearValueIncreaseRate;
 
-	for (size_t ii = 0; ii < numberOfYearsToRetirement; ii++)
+	for (size_t ii = 0; ii < parameters->numberOfYearsToRetirement; ii++)
 	{
 		/*
 		 *	The interest earned in the year is taxed, so only the
@@ -52,16 +51,15 @@ futureValueTaxedMonteCarlo(
 }
 
 double
-futureValueTaxFreeWithWithdrawalTaxMonteCarlo(
-	size_t          numberOfYearsToRetirement,
-	const double *  totalAnnualContributionToAccount,
-	const double *  compoundedAnnualInterestRate,
-	const double *  withdrawalRate)
+futureValueTaxFreeWithWithdrawalTaxMonteCarlo(const KernelParameters * parameters)
 {
-	double  futureValue = 0.0;
-	double  currentYearValueIncreaseRate;
+	const double *  totalAnnualContributionToAccount    = parameters->inputVariables[kInputDistributionIndexTotalAnnualContributionToAccount];
+	const double *  compoundedAnnualInterestRate        = parameters->inputVariables[kInputDistributionIndexCompoundedAnnualInterestRate];
+	const double *  withdrawalRate                      = parameters->inputVariables[kInputDistributionIndexWithdrawalRate];
+	double          futureValue                         = 0.0;
+	double          currentYearValueIncreaseRate;
 
-	for (size_t ii = 0; ii < numberOfYearsToRetirement; ii++)
+	for (size_t ii = 0; ii < parameters->numberOfYearsToRetirement; ii++)
 	{
 		/*
 		 *	Contributions come out of income that has already been
